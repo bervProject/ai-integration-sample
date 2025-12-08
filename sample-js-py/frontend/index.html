@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Model Prediction</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="./index.js"></script>
+</head>
+<body>
+    <h1>AI Model Prediction (from Python)</h1>
+    <input type="file" id="imageInput" accept="image/*">
+    <button id="predictButton">Predict</button>
+    <h2>Prediction Result:</h2>
+    <pre id="result"></pre>
+    <h1>AI Model Prediction (from Hapi)</h1>
+    <input type="file" id="imageInputHapi" accept="image/*">
+    <button id="predictButtonHapi">Predict (Hapi)</button>
+    <h2>Prediction Result (Hapi):</h2>
+    <pre id="resultHapi"></pre>
+    <script>
+        document.getElementById('predictButton').addEventListener('click', async () => {
+            const input = document.getElementById('imageInput');
+            if (input.files.length === 0) {
+                alert('Please select an image file first.');
+                return;
+            }
+            const file = input.files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await axios.post('http://localhost:8000/predict', formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data'
+                    }
+                });
+                document.getElementById('result').textContent = JSON.stringify(response.data, null, 2);
+            } catch (error) {
+                alert('Error making prediction: ' + error.message);
+            }
+
+            document.getElementById('predictButtonHapi').addEventListener('click', async () => {
+                const inputHapi = document.getElementById('imageInputHapi');
+                if (inputHapi.files.length === 0) {
+                    alert('Please select an image file first.');
+                    return;
+                }
+                const fileHapi = inputHapi.files[0];
+                const formDataHapi = new FormData();
+                formDataHapi.append('file', fileHapi);
+
+                try {
+                    const responseHapi = await axios.post('http://localhost:5000/predict', formDataHapi, {
+                        headers: {
+                            'Content-Type': 'multipart/form-data'
+                        }
+                    });
+                    document.getElementById('resultHapi').textContent = JSON.stringify(responseHapi.data, null, 2);
+                } catch (error) {
+                    alert('Error making prediction (Hapi): ' + error.message);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
